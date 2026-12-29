@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why do we get stuck in traffic when there's no crash??</title>
+  <meta name="description" content="Tap one car's brakes and watch a phantom traffic jam appear out of nowhere.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <h1>Why do we get stuck in traffic when there's no crash??</h1>
+  <nav aria-label="Stages">
+    <ol class="stepper">
+      <li><button data-goto="hook">1. Tap the brakes</button></li>
+      <li><button data-goto="delay">2. Why it grows</button></li>
+      <li><button data-goto="pacemaker">3. Fix the jam</button></li>
+      <li><button data-goto="sandbox">4. Sandbox</button></li>
+    </ol>
+  </nav>
+</header>
+
+<main class="layout">
+
+  <!-- LEFT: the simulation. It stays on screen while the cards change. -->
+  <section class="sim" aria-label="Traffic simulation">
+    <div class="ring">
+      <canvas id="road" role="img" aria-label="Cars driving clockwise around a circular road"></canvas>
+      <div class="gauge">
+        <span class="gauge-number" id="speed">0</span>
+        <span class="gauge-unit">km/h average</span>
+        <span class="gauge-flow"><b id="flow">0</b> cars/min flow</span>
+      </div>
+    </div>
+
+    <ul class="legend">
+      <li><i class="swatch go"></i>Full speed</li>
+      <li><i class="swatch coast"></i>Slow</li>
+      <li><i class="swatch brake"></i>Braking or stopped</li>
+      <li id="legend-robot" hidden><i class="swatch robot"></i>Self-driving</li>
+      <li id="legend-distracted" hidden><i class="swatch distracted"></i>Distracted</li>
+    </ul>
+
+    <figure class="chart">
+      <figcaption>Average speed over the last 60 simulated seconds (km/h)</figcaption>
+      <canvas id="chart" role="img" aria-label="Line chart of average traffic speed over time"></canvas>
+    </figure>
+
+    <div class="sim-buttons">
+      <button class="button quiet" id="pause">Pause</button>
+      <button class="button quiet" id="reset">Restart this road</button>
+    </div>
+  </section>
+
+  <!-- RIGHT: one card per scene. app.js shows the one that matches. -->
+  <div class="cards">
+
+    <article class="card" data-scene="hook">
+      <h2>Here are 20 cars. Nobody is in a hurry.</h2>
+      <p>Same road, same speed limit, no exits, no roadworks. Left alone, they would circle like this forever.</p>
+      <p><strong>Click any car</strong> to make its driver tap the brakes for half a second. Then watch the cars <em>behind</em> it.</p>
+      <button class="button" data-action="tap">Tap a random car's brakes</button>
+      <p class="status" id="hook-status" role="status"></p>
+    </article>
+
+    <article class="card" data-scene="delay" hidden>
+      <h2>Everyone brakes a little late, so everyone brakes a little harder.</h2>
+
+      <label class="slider">
+        <span>Driver reaction time <output></output></span>
+        <input type="range" data-param="delay" min="0" max="1200" step="50">
+      </label>
+      <p>A late driver has already lost some of the gap, so they must brake harder than the car ahead did. The next driver is late to <em>that</em>, and brakes harder still.</p>
+
+      <label class="slider">
+        <span>Number of cars <output></output></span>
+        <input type="range" data-param="count" min="10" max="30" step="1">
+      </label>
+      <p>Big gaps soak up a small mistake before it reaches the next car. Pack the road and there is no slack left, so every wobble is passed on and amplified.</p>
+
+      <button class="button" data-action="tap">Tap a random car's brakes</button>
+      <p class="try"><strong>Try this:</strong> tap at 800 ms, then restart and tap at 300 ms. Then go back to 800 ms with only 15 cars.</p>
+    </article>
+
+    <article class="card" data-scene="pacemaker" hidden>
+      <div class="tabs">
+        <button data-goto="pacemaker">Puzzle 1</button>
+        <button data-goto="robots">Puzzle 2</button>
+      </div>
+      <h2>You are one car. Can you clear the whole jam?</h2>
+      <p>You drive the car marked <strong>YOU</strong>. You can't pass anyone, and you can't tell anyone what to do. You only choose your top speed.</p>
+      <label class="slider">
+        <span>Your top speed <output></output></span>
+        <input type="range" data-param="pace" min="20" max="100" step="5">
+      </label>
+      <div class="goal">
+        <p>Goal: keep every car above 15 km/h for 5 seconds.</p>
+        <progress max="1" value="0"></progress>
+        <p class="status" role="status"></p>
+      </div>
+      <details>
+        <summary>Hint</summary>
+        <p>Racing up to the jam means stopping in it. Hang back at a steady medium speed and it may be gone when you arrive. Give it up to a minute.</p>
+      </details>
+    </article>
+
+    <article class="card" data-scene="robots" hidden>
+      <div class="tabs">
+        <button data-goto="pacemaker">Puzzle 1</button>
+        <button data-goto="robots">Puzzle 2</button>
+      </div>
+      <h2>How many robots does it take?</h2>
+      <p>Self-driving cars here react in 0 ms and match the speed of the car ahead closely. They get no special lane, and the humans around them don't change at all.</p>
+      <label class="slider">
+        <span>Self-driving cars <output></output></span>
+        <input type="range" data-param="robots" min="0" max="100" step="5">
+      </label>
+      <div class="goal">
+        <p>Goal: hold average speed above 90% of the limit for 8 seconds, using as few robots as you can.</p>
+        <progress max="1" value="0"></progress>
+        <p class="status" role="status"></p>
+      </div>
+      <details>
+        <summary>Hint</summary>
+        <p>You don't need all of them. Each robot passes on less braking than it receives, so a few spread through the traffic can drain a wave.</p>
+      </details>
+    </article>
+
+    <article class="card" data-scene="sandbox" hidden>
+      <h2>It's your road now.</h2>
+      <label class="slider">
+        <span>Number of cars <output></output></span>
+        <input type="range" data-param="count" min="10" max="30" step="1">
+      </label>
+      <label class="slider">
+        <span>Driver reaction time <output></output></span>
+        <input type="range" data-param="delay" min="0" max="1200" step="50">
+      </label>
+      <label class="slider">
+        <span>Safe following distance <output></output></span>
+        <input type="range" data-param="headway" min="0.6" max="2.5" step="0.1">
+      </label>
+      <label class="slider">
+        <span>Distracted drivers <output></output></span>
+        <input type="range" data-param="distracted" min="0" max="6" step="1">
+      </label>
+      <label class="slider">
+        <span>Self-driving cars <output></output></span>
+        <input type="range" data-param="robots" min="0" max="100" step="5">
+      </label>
+      <button class="button" data-action="tap">Trigger brake tap</button>
+      <p class="try"><strong>Try this:</strong> with a jam rolling, raise the following distance to 2 s. Within a minute the full stops melt into slower, steadier traffic. Very short distances can also hide jams here, but only because these cars can't crash. Yours can.</p>
+
+      <h3>So, why do we get stuck?</h3>
+      <p>Because a jam doesn't need a cause you can see. One small tap, passed back through late reactions and short gaps, grows into a full stop. The cars drive forward out of it while the jam itself rolls backward to meet the next driver.</p>
+      <p>On your next drive, leave a gap, and brake early and gently. You might be the car where the wave ends.</p>
+      <details>
+        <summary>Is this real?</summary>
+        <p>Yes. In 2008, Yuki Sugiyama's team asked 22 drivers to circle a 230 m track at a steady speed, and a stop-and-go wave formed with no obstacle at all. Later ring-road experiments showed that one carefully controlled car can calm such waves.</p>
+        <p>This model is simplified: one lane, identical drivers, and an emergency brake that prevents crashes. Trust the pattern, not the exact numbers. It plays at 1.5× real time.</p>
+      </details>
+    </article>
+
+    <div class="pager">
+      <button class="button quiet" id="back">Back</button>
+      <button class="button" id="next">Next</button>
+    </div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

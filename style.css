@@ -1,0 +1,149 @@
+/* ==========================================================================
+   1. DESIGN TOKENS: change the look here. app.js reads the colours too.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg:          #F8FAFC;
+  --card:        #FFFFFF;
+  --line:        #E2E8F0;
+
+  /* Text */
+  --ink:         #0F172A;
+  --ink-soft:    #475569;
+
+  /* Road */
+  --asphalt:     #4B5563;
+  --road-edge:   #CBD5E1;
+  --lane-mark:   #9CA3AF;
+
+  /* Car states */
+  --go:          #10B981;   /* emerald: full speed */
+  --coast:       #F59E0B;   /* amber: slow         */
+  --brake:       #DC2626;   /* crimson: braking    */
+
+  /* Type */
+  --serif: Charter, "Iowan Old Style", Georgia, serif;
+  --sans:  "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.625rem;
+  --text-xl: clamp(1.625rem, 1.1rem + 2vw, 2.5rem);
+
+  /* Space (4px grid) and shape */
+  --s1: 4px;  --s2: 8px;  --s3: 12px;  --s4: 16px;  --s6: 24px;  --s8: 32px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--text-md)/1.6 var(--sans);
+}
+h1, h2 { font-family: var(--serif); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-md); margin: var(--s6) 0 0; }
+p  { margin: var(--s3) 0; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ==========================================================================
+   3. LAYOUT
+   ========================================================================== */
+.masthead, .layout { max-width: 1160px; margin: 0 auto; padding: var(--s6) var(--s4); }
+.masthead { padding-bottom: 0; }
+
+.layout { display: grid; gap: var(--s8); align-items: start; }
+.layout > * { min-width: 0; }
+@media (max-width: 899px) {
+  /* One column: road, then card, then chart, so sliders stay near the road. */
+  .layout { gap: var(--s4); }
+  .sim { display: contents; }
+  .chart, .sim-buttons { order: 1; }
+}
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 420px; }
+  .sim { position: sticky; top: var(--s4); }
+}
+
+.stepper { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s6); list-style: none; margin: var(--s4) 0 0; padding: 0; }
+.stepper button, .tabs button {
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: var(--s2) 0; color: var(--ink-soft); cursor: pointer;
+}
+.stepper button:hover, .tabs button:hover { color: var(--ink); }
+.stepper [aria-current], .tabs [aria-current] { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.tabs { display: flex; gap: var(--s6); margin-bottom: var(--s4); }
+
+/* ==========================================================================
+   4. SIMULATION
+   ========================================================================== */
+.ring { position: relative; width: 100%; max-width: min(560px, 58vh); margin: 0 auto; aspect-ratio: 1; }
+#road { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+
+.gauge {
+  position: absolute; inset: 0; pointer-events: none; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.gauge-number { font-size: clamp(2.5rem, 9vw, 4rem); font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+.gauge-unit   { color: var(--ink-soft); }
+.gauge-flow   { color: var(--ink-soft); font-size: var(--text-sm); margin-top: var(--s2); font-variant-numeric: tabular-nums; }
+
+.legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s4);
+  list-style: none; margin: var(--s2) 0 var(--s4); padding: 0;
+  font-size: var(--text-sm); color: var(--ink-soft);
+}
+.swatch { display: inline-block; width: 18px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.swatch.go { background: var(--go); }
+.swatch.coast { background: var(--coast); }
+.swatch.brake { background: var(--brake); }
+.swatch.robot      { background: radial-gradient(circle, #fff 0 3px, var(--ink-soft) 3.5px); }
+.swatch.distracted { background: radial-gradient(circle, var(--ink) 0 3px, var(--road-edge) 3.5px); }
+
+.chart { margin: 0; }
+.chart figcaption { font-size: var(--text-sm); color: var(--ink-soft); }
+#chart { width: 100%; height: 110px; display: block; }
+.sim-buttons { display: flex; gap: var(--s2); margin-top: var(--s3); }
+
+/* ==========================================================================
+   5. CARDS AND CONTROLS
+   ========================================================================== */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s6); }
+
+.button {
+  background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: var(--radius-sm);
+  padding: var(--s2) var(--s4); min-height: 44px; cursor: pointer;
+}
+.button:hover { background: #334155; }
+.button.quiet { background: transparent; color: var(--ink); border-color: var(--road-edge); }
+.button.quiet:hover { background: var(--line); }
+
+.slider { display: block; margin-top: var(--s4); }
+.slider span { display: flex; justify-content: space-between; gap: var(--s3); font-weight: 600; }
+.slider output { font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.slider input { width: 100%; height: 32px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.slider + .button { margin-top: var(--s4); }
+
+.try, details { color: var(--ink-soft); font-size: 1rem; }
+summary { cursor: pointer; padding: var(--s2) 0; }
+.status:empty { display: none; }
+.status { font-weight: 600; }
+
+.goal { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px solid var(--line); }
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--go); }
+progress::-moz-progress-bar { background: var(--go); }
+
+.pager { display: flex; justify-content: space-between; margin-top: var(--s4); }
